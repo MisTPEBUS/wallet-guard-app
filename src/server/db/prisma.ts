@@ -7,10 +7,10 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function createPrismaClient() {
-  const connectionString = process.env.DATABASE_URL;
+  const connectionString = process.env.NEXT_DATABASE_URL;
 
   if (!connectionString) {
-    throw new Error("DATABASE_URL is not configured");
+    throw new Error("NEXT_DATABASE_URL is not configured");
   }
 
   const adapter = new PrismaPg({ connectionString });

@@ -5,8 +5,8 @@ import Line from "next-auth/providers/line";
 export const authConfig = {
   providers: [
     Google({
-      clientId: process.env.AUTH_GOOGLE_ID,
-      clientSecret: process.env.AUTH_GOOGLE_SECRET,
+      clientId: process.env.NEXT_AUTH_GOOGLE_ID,
+      clientSecret: process.env.NEXT_AUTH_GOOGLE_SECRET,
     }),
     Line,
   ],

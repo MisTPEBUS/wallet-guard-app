@@ -1,6 +1,6 @@
 import "dotenv/config";
 
-if (process.env.TEST_DATABASE_URL) {
-  process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
-  process.env.DIRECT_URL = process.env.TEST_DATABASE_URL;
+if (process.env.TEST_NEXT_DATABASE_URL) {
+  process.env.NEXT_DATABASE_URL = process.env.TEST_NEXT_DATABASE_URL;
+  process.env.NEXT_DIRECT_URL = process.env.TEST_NEXT_DATABASE_URL;
 }

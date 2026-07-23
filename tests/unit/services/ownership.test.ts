@@ -4,7 +4,7 @@ import { prisma } from "@/server/db/prisma";
 import * as categoryService from "@/server/services/category.service";
 import * as transactionService from "@/server/services/transaction.service";
 
-const describeWithDatabase = process.env.TEST_DATABASE_URL
+const describeWithDatabase = process.env.TEST_NEXT_DATABASE_URL
   ? describe
   : describe.skip;
 

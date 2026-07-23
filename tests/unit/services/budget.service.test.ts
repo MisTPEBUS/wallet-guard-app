@@ -196,8 +196,7 @@ describeWithDatabase("budget service", () => {
       },
     });
     expect(
-      (await budgetService.getBudgetStatuses(firstUserId, "2026-07"))[0]
-        ?.state,
+      (await budgetService.getBudgetStatuses(firstUserId, "2026-07"))[0]?.state,
     ).toBe("SAFE");
 
     await budgetService.upsert(firstUserId, {
@@ -208,8 +207,7 @@ describeWithDatabase("budget service", () => {
       alertRatio: 0.8,
     });
     expect(
-      (await budgetService.getBudgetStatuses(firstUserId, "2026-07"))[0]
-        ?.state,
+      (await budgetService.getBudgetStatuses(firstUserId, "2026-07"))[0]?.state,
     ).toBe("WARNING");
 
     await budgetService.upsert(firstUserId, {
@@ -220,8 +218,7 @@ describeWithDatabase("budget service", () => {
       alertRatio: 0.8,
     });
     expect(
-      (await budgetService.getBudgetStatuses(firstUserId, "2026-07"))[0]
-        ?.state,
+      (await budgetService.getBudgetStatuses(firstUserId, "2026-07"))[0]?.state,
     ).toBe("EXCEEDED");
   });
 
