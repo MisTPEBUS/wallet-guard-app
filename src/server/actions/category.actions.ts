@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 import {
   archiveCategorySchema,
@@ -14,10 +14,12 @@ import * as categoryService from "@/server/services/category.service";
 import type { ActionResult } from "@/types/action-result";
 import type { Category } from "@/generated/prisma/client";
 
-function revalidateCategoryPaths() {
+function revalidateCategoryPaths(userId: string) {
   revalidatePath("/settings/categories");
   revalidatePath("/transactions");
   revalidatePath("/dashboard");
+  revalidatePath("/reports");
+  revalidateTag(`reports:${userId}`);
 }
 
 function categoryError(error: unknown, fallback: string): string {
@@ -50,7 +52,7 @@ export async function createCategory(
 
   try {
     const category = await categoryService.create(session.user.id, parsed.data);
-    revalidateCategoryPaths();
+    revalidateCategoryPaths(session.user.id);
     return { ok: true, data: category };
   } catch (error) {
     return { ok: false, error: categoryError(error, "新增分類失敗") };
@@ -74,7 +76,7 @@ export async function updateCategory(
 
   try {
     const category = await categoryService.update(session.user.id, parsed.data);
-    revalidateCategoryPaths();
+    revalidateCategoryPaths(session.user.id);
     return { ok: true, data: category };
   } catch (error) {
     return { ok: false, error: categoryError(error, "更新分類失敗") };
@@ -98,7 +100,7 @@ export async function reorderCategories(
 
   try {
     await categoryService.reorder(session.user.id, parsed.data);
-    revalidateCategoryPaths();
+    revalidateCategoryPaths(session.user.id);
     return { ok: true, data: null };
   } catch (error) {
     return { ok: false, error: categoryError(error, "調整排序失敗") };
@@ -122,7 +124,7 @@ export async function archiveCategory(
 
   try {
     await categoryService.archive(session.user.id, parsed.data.id);
-    revalidateCategoryPaths();
+    revalidateCategoryPaths(session.user.id);
     return { ok: true, data: null };
   } catch (error) {
     return { ok: false, error: categoryError(error, "封存分類失敗") };

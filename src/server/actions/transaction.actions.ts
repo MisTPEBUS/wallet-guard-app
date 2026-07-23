@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 import {
   createTransactionSchema,
@@ -15,10 +15,17 @@ import * as budgetService from "@/server/services/budget.service";
 import * as transactionService from "@/server/services/transaction.service";
 import type { ActionResult } from "@/types/action-result";
 
-function revalidateTransactionPaths() {
+function revalidateTransactionPaths(
+  userId: string,
+  periods: readonly string[],
+) {
   revalidatePath("/dashboard");
   revalidatePath("/transactions");
   revalidatePath("/budgets");
+  revalidatePath("/reports");
+  for (const period of new Set(periods)) {
+    revalidateTag(`reports:${userId}:${period}`);
+  }
 }
 
 function transactionError(error: unknown, fallback: string): string {
@@ -76,7 +83,7 @@ export async function createTransaction(
         console.error("[createTransaction:budgetAlert]", alertError);
       }
     }
-    revalidateTransactionPaths();
+    revalidateTransactionPaths(session.user.id, [period]);
     return {
       ok: true,
       data: { transaction, budgetAlerts },
@@ -117,6 +124,7 @@ export async function updateTransaction(
     const effectiveType = parsed.data.type ?? existing.type;
     const effectiveDate = parsed.data.occurredAt ?? existing.occurredAt;
     const period = currentPeriod(effectiveDate);
+    const previousPeriod = currentPeriod(existing.occurredAt);
     const before =
       effectiveType === "EXPENSE"
         ? await budgetService.getBudgetStatuses(session.user.id, period)
@@ -137,7 +145,7 @@ export async function updateTransaction(
         console.error("[updateTransaction:budgetAlert]", alertError);
       }
     }
-    revalidateTransactionPaths();
+    revalidateTransactionPaths(session.user.id, [previousPeriod, period]);
     return { ok: true, data: { transaction, budgetAlerts } };
   } catch (error) {
     return { ok: false, error: transactionError(error, "更新交易失敗") };
@@ -160,8 +168,17 @@ export async function deleteTransaction(
   }
 
   try {
+    const existing = await transactionService.getById(
+      session.user.id,
+      parsed.data.id,
+    );
+    if (!existing) {
+      return { ok: false, error: "找不到這筆交易" };
+    }
     await transactionService.remove(session.user.id, parsed.data.id);
-    revalidateTransactionPaths();
+    revalidateTransactionPaths(session.user.id, [
+      currentPeriod(existing.occurredAt),
+    ]);
     return { ok: true, data: null };
   } catch (error) {
     return { ok: false, error: transactionError(error, "刪除交易失敗") };

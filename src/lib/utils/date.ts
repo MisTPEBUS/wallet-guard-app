@@ -45,6 +45,29 @@ export function currentPeriod(now = new Date()): string {
   return `${year}-${month}`;
 }
 
+export function shiftPeriod(period: string, monthOffset: number): string {
+  if (!Number.isInteger(monthOffset)) {
+    throw new RangeError("月份位移必須是整數");
+  }
+
+  const { year, monthIndex } = parsePeriod(period);
+  const absoluteMonth = year * 12 + monthIndex + monthOffset;
+  const shiftedYear = Math.floor(absoluteMonth / 12);
+  const shiftedMonthIndex = absoluteMonth - shiftedYear * 12;
+
+  return `${shiftedYear}-${String(shiftedMonthIndex + 1).padStart(2, "0")}`;
+}
+
+export function periodsEndingAt(period: string, count: number): string[] {
+  if (!Number.isInteger(count) || count < 1) {
+    throw new RangeError("月份數量必須是正整數");
+  }
+
+  return Array.from({ length: count }, (_, index) =>
+    shiftPeriod(period, index - count + 1),
+  );
+}
+
 export function currentTaipeiDate(now = new Date()): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: TAIPEI_TIME_ZONE,

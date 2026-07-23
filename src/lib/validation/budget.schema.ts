@@ -1,8 +1,10 @@
 import { z } from "zod";
 
-export const budgetPeriodSchema = z
+export const periodSchema = z
   .string()
   .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "月份格式必須為 YYYY-MM");
+
+export const budgetPeriodSchema = periodSchema;
 
 export const upsertBudgetSchema = z.object({
   id: z.cuid("預算識別碼格式錯誤").optional(),
