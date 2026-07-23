@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "packageManager": "npm@11.16.0",
+  "packageManager": "pnpm@9.15.9",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "prisma generate && next build",
@@ -19,14 +19,17 @@
     "check": "pnpm typecheck && pnpm lint && pnpm test"
   },
   "dependencies": {
+    "@ai-sdk/openai": "2.0.114",
     "@auth/prisma-adapter": "2.11.1",
     "@hookform/resolvers": "5.4.0",
     "@prisma/adapter-pg": "7.4.1",
     "@prisma/client": "7.4.1",
     "@tanstack/react-query": "5.90.5",
+    "ai": "5.0.219",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "dotenv": "^17.4.2",
+    "exceljs": "^4.4.0",
     "lucide-react": "0.468.0",
     "next": "15.5.9",
     "next-auth": "5.0.0-beta.30",
@@ -39,7 +42,8 @@
     "recharts": "3.10.0",
     "sonner": "2.0.7",
     "tailwind-merge": "3.3.1",
-    "zod": "4.4.3"
+    "zod": "4.4.3",
+    "zustand": "5.0.14"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

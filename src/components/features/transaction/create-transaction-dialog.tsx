@@ -14,20 +14,29 @@ import {
 } from "@/components/ui/dialog";
 import type { Category } from "@/generated/prisma/client";
 
+export type CreateTransactionCategory = Pick<
+  Category,
+  "id" | "name" | "type" | "icon" | "isArchived"
+>;
+
 export function CreateTransactionDialog({
   categories,
+  trigger,
 }: {
-  categories: Category[];
+  categories: CreateTransactionCategory[];
+  trigger?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
-          <Plus aria-hidden="true" />
-          新增交易
-        </Button>
+        {trigger ?? (
+          <Button>
+            <Plus aria-hidden="true" />
+            新增交易
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

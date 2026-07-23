@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle } from "lucide-react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type { z } from "zod";
@@ -29,6 +30,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateTransaction } from "@/hooks/use-create-transaction";
+import { useCategorySuggestion } from "@/hooks/use-category-suggestion";
 import {
   createTransactionSchema,
   type CreateTransactionInput,
@@ -50,16 +52,26 @@ type CategoryOption = Pick<
 interface TransactionFormProps {
   categories: CategoryOption[];
   transaction?: Transaction;
+  initialValues?: Partial<CreateTransactionInput>;
+  enableCategorySuggestion?: boolean;
   onSuccess?: () => void;
 }
 
 export function TransactionForm({
   categories,
   transaction,
+  initialValues,
+  enableCategorySuggestion = true,
   onSuccess,
 }: TransactionFormProps) {
   const queryClient = useQueryClient();
   const createMutation = useCreateTransaction();
+  const suggestionMutation = useCategorySuggestion();
+  const userSelectedCategoryRef = useRef(false);
+  const [suggestion, setSuggestion] = useState<{
+    categoryId: string;
+    confidence: number;
+  } | null>(null);
   const updateMutation = useMutation({
     mutationFn: async (input: CreateTransactionInput) => {
       if (!transaction) throw new Error("缺少交易資料");
@@ -95,6 +107,7 @@ export function TransactionForm({
           occurredAt: taipeiDateToUtc(currentTaipeiDate()),
           note: "",
           source: "MANUAL",
+          ...initialValues,
         },
   });
   const selectedType = form.watch("type");
@@ -166,6 +179,8 @@ export function TransactionForm({
                   form.setValue("categoryId", "", {
                     shouldValidate: true,
                   });
+                  userSelectedCategoryRef.current = false;
+                  setSuggestion(null);
                 }}
               >
                 <TabsList className="grid w-full grid-cols-2">
@@ -203,7 +218,14 @@ export function TransactionForm({
           render={({ field }) => (
             <FormItem>
               <FormLabel>分類</FormLabel>
-              <Select value={field.value} onValueChange={field.onChange}>
+              <Select
+                value={field.value}
+                onValueChange={(value) => {
+                  field.onChange(value);
+                  userSelectedCategoryRef.current = true;
+                  setSuggestion(null);
+                }}
+              >
                 <FormControl>
                   <SelectTrigger className="w-full">
                     <SelectValue placeholder="選擇分類" />
@@ -218,6 +240,29 @@ export function TransactionForm({
                   ))}
                 </SelectContent>
               </Select>
+              {suggestion ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="w-full justify-start"
+                  onClick={() => {
+                    form.setValue("categoryId", suggestion.categoryId, {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    });
+                    userSelectedCategoryRef.current = true;
+                    setSuggestion(null);
+                  }}
+                >
+                  套用建議：
+                  {categories.find(
+                    (category) => category.id === suggestion.categoryId,
+                  )?.name ?? "分類"}
+                  <span className="tabular-nums text-muted-foreground">
+                    {Math.round(suggestion.confidence * 100)}%
+                  </span>
+                </Button>
+              ) : null}
               <FormMessage />
             </FormItem>
           )}
@@ -264,6 +309,30 @@ export function TransactionForm({
                   value={field.value ?? ""}
                   placeholder="選填，最多 200 字"
                   maxLength={200}
+                  onBlur={async () => {
+                    field.onBlur();
+                    const merchant = field.value?.trim();
+                    if (
+                      !enableCategorySuggestion ||
+                      !merchant ||
+                      form.getValues("categoryId") ||
+                      userSelectedCategoryRef.current
+                    ) {
+                      return;
+                    }
+                    const result = await suggestionMutation.mutateAsync({
+                      merchant,
+                      type: selectedType,
+                    });
+                    if (
+                      result &&
+                      result.confidence >= 0.6 &&
+                      !userSelectedCategoryRef.current &&
+                      !form.getValues("categoryId")
+                    ) {
+                      setSuggestion(result);
+                    }
+                  }}
                 />
               </FormControl>
               <FormMessage />

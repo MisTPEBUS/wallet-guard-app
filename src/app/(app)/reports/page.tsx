@@ -5,6 +5,7 @@ import { CategoryComparisonChart } from "@/components/features/report/category-c
 import { CategoryPieChart } from "@/components/features/report/category-pie-chart";
 import { IncomeExpenseTrendChart } from "@/components/features/report/income-expense-trend-chart";
 import { MonthlySummaryCard } from "@/components/features/report/monthly-summary-card";
+import { ReportExportButton } from "@/components/features/report/report-export-button";
 import { ReportMonthSelector } from "@/components/features/report/report-month-selector";
 import {
   currentPeriod,
@@ -82,7 +83,10 @@ export default async function ReportsPage({
             檢視收支趨勢與支出分類，掌握每個月的變化。
           </p>
         </div>
-        <ReportMonthSelector period={period} />
+        <div className="flex flex-wrap items-center gap-3">
+          <ReportMonthSelector period={period} />
+          <ReportExportButton period={period} />
+        </div>
       </header>
 
       <MonthlySummaryCard summary={summary} />
