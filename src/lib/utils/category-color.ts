@@ -1,4 +1,4 @@
-import type { CategoryColor } from "@prisma/client";
+import type { CategoryColor } from "@/generated/prisma/browser";
 
 export const CATEGORY_COLOR_VAR: Record<CategoryColor, string> = {
   ROSE: "var(--color-cat-rose)",

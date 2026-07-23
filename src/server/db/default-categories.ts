@@ -2,7 +2,7 @@ import type {
   CategoryColor,
   Prisma,
   TransactionType,
-} from "@prisma/client";
+} from "@/generated/prisma/client";
 
 import { prisma } from "@/server/db/prisma";
 
