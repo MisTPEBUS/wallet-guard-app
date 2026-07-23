@@ -1,0 +1,12 @@
+{
+  "extends": ["next/core-web-vitals", "next/typescript"],
+  "rules": {
+    "no-restricted-syntax": [
+      "error",
+      {
+        "selector": "JSXAttribute[name.name='className'] Literal[value=/(bg|text|border|ring)-\\[#|(bg|text|border)-(slate|gray|zinc|red|green|blue|emerald|amber)-[0-9]{2,3}/]",
+        "message": "顏色必須使用 globals.css 定義的語意 token，見 AGENTS.md 紅線 §13"
+      }
+    ]
+  }
+}
