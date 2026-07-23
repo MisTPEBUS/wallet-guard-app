@@ -5,5 +5,11 @@ import { authConfig } from "@/server/auth/auth.config";
 export const { auth: middleware } = NextAuth(authConfig);
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+  matcher: [
+    "/dashboard/:path*",
+    "/transactions/:path*",
+    "/budgets/:path*",
+    "/reports/:path*",
+    "/settings/:path*",
+  ],
 };

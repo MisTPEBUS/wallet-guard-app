@@ -9,13 +9,16 @@ import {
   updateTransactionSchema,
 } from "@/lib/validation/transaction.schema";
 import { toFieldErrors } from "@/lib/validation/field-errors";
+import { currentPeriod } from "@/lib/utils/date";
 import { auth } from "@/server/auth/auth";
+import * as budgetService from "@/server/services/budget.service";
 import * as transactionService from "@/server/services/transaction.service";
 import type { ActionResult } from "@/types/action-result";
 
 function revalidateTransactionPaths() {
   revalidatePath("/dashboard");
   revalidatePath("/transactions");
+  revalidatePath("/budgets");
 }
 
 function transactionError(error: unknown, fallback: string): string {
@@ -33,7 +36,12 @@ function transactionError(error: unknown, fallback: string): string {
 
 export async function createTransaction(
   input: unknown,
-): Promise<ActionResult<transactionService.TransactionListItem>> {
+): Promise<
+  ActionResult<{
+    transaction: transactionService.TransactionListItem;
+    budgetAlerts: budgetService.BudgetAlert[];
+  }>
+> {
   const session = await auth();
   if (!session?.user?.id) return { ok: false, error: "請先登入" };
 
@@ -47,12 +55,32 @@ export async function createTransaction(
   }
 
   try {
+    const period = currentPeriod(parsed.data.occurredAt);
+    const before =
+      parsed.data.type === "EXPENSE"
+        ? await budgetService.getBudgetStatuses(session.user.id, period)
+        : [];
     const transaction = await transactionService.create(
       session.user.id,
       parsed.data,
     );
+    let budgetAlerts: budgetService.BudgetAlert[] = [];
+    if (parsed.data.type === "EXPENSE") {
+      try {
+        budgetAlerts = await budgetService.getThresholdCrossings(
+          session.user.id,
+          period,
+          before,
+        );
+      } catch (alertError) {
+        console.error("[createTransaction:budgetAlert]", alertError);
+      }
+    }
     revalidateTransactionPaths();
-    return { ok: true, data: transaction };
+    return {
+      ok: true,
+      data: { transaction, budgetAlerts },
+    };
   } catch (error) {
     return { ok: false, error: transactionError(error, "建立交易失敗") };
   }
@@ -60,7 +88,12 @@ export async function createTransaction(
 
 export async function updateTransaction(
   input: unknown,
-): Promise<ActionResult<transactionService.TransactionListItem>> {
+): Promise<
+  ActionResult<{
+    transaction: transactionService.TransactionListItem;
+    budgetAlerts: budgetService.BudgetAlert[];
+  }>
+> {
   const session = await auth();
   if (!session?.user?.id) return { ok: false, error: "請先登入" };
 
@@ -74,12 +107,38 @@ export async function updateTransaction(
   }
 
   try {
+    const existing = await transactionService.getById(
+      session.user.id,
+      parsed.data.id,
+    );
+    if (!existing) {
+      return { ok: false, error: "找不到這筆交易" };
+    }
+    const effectiveType = parsed.data.type ?? existing.type;
+    const effectiveDate = parsed.data.occurredAt ?? existing.occurredAt;
+    const period = currentPeriod(effectiveDate);
+    const before =
+      effectiveType === "EXPENSE"
+        ? await budgetService.getBudgetStatuses(session.user.id, period)
+        : [];
     const transaction = await transactionService.update(
       session.user.id,
       parsed.data,
     );
+    let budgetAlerts: budgetService.BudgetAlert[] = [];
+    if (effectiveType === "EXPENSE") {
+      try {
+        budgetAlerts = await budgetService.getThresholdCrossings(
+          session.user.id,
+          period,
+          before,
+        );
+      } catch (alertError) {
+        console.error("[updateTransaction:budgetAlert]", alertError);
+      }
+    }
     revalidateTransactionPaths();
-    return { ok: true, data: transaction };
+    return { ok: true, data: { transaction, budgetAlerts } };
   } catch (error) {
     return { ok: false, error: transactionError(error, "更新交易失敗") };
   }

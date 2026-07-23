@@ -107,11 +107,31 @@ export function TransactionForm({
   async function onSubmit(values: CreateTransactionInput) {
     try {
       if (transaction) {
-        await updateMutation.mutateAsync(values);
-        toast.success(`已更新 ${formatMoney(values.amountMinor)} 交易`);
+        const updated = await updateMutation.mutateAsync(values);
+        const budgetDescription = updated.budgetAlerts
+          .map((alert) => {
+            const percent = Math.round(alert.usageRatio * 100);
+            return alert.state === "EXCEEDED"
+              ? `${alert.label}已超支（${percent}%）`
+              : `${alert.label}已達提醒門檻（${percent}%）`;
+          })
+          .join("、");
+        toast.success(`已更新 ${formatMoney(values.amountMinor)} 交易`, {
+          description: budgetDescription || undefined,
+        });
       } else {
-        await createMutation.mutateAsync(values);
-        toast.success(`已新增 ${formatMoney(values.amountMinor)} 交易`);
+        const created = await createMutation.mutateAsync(values);
+        const budgetDescription = created.budgetAlerts
+          .map((alert) => {
+            const percent = Math.round(alert.usageRatio * 100);
+            return alert.state === "EXCEEDED"
+              ? `${alert.label}已超支（${percent}%）`
+              : `${alert.label}已達提醒門檻（${percent}%）`;
+          })
+          .join("、");
+        toast.success(`已新增 ${formatMoney(values.amountMinor)} 交易`, {
+          description: budgetDescription || undefined,
+        });
         form.reset({
           type: "EXPENSE",
           categoryId: "",

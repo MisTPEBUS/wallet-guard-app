@@ -9,8 +9,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   adapter: PrismaAdapter(prisma),
   session: { strategy: "database" },
-
-  debug: process.env.NODE_ENV === "development",
   callbacks: {
     ...authConfig.callbacks,
     session({ session, user }) {

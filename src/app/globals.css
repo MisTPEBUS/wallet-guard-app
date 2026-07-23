@@ -47,8 +47,7 @@
   --expense-subtle: #fcebec;
   --info-subtle: #eaf2f8;
   --budget-safe: #25855a;
-  --budget-near: #d99a35;
-  --budget-critical: #d86f4b;
+  --budget-warning: #d99a35;
   --budget-exceeded: #c84343;
   --chart-1: #256d68;
   --chart-2: #3e7cb1;
@@ -116,8 +115,7 @@
   --expense-subtle: #32201f;
   --info-subtle: #16242f;
   --budget-safe: #58c58d;
-  --budget-near: #e9b85b;
-  --budget-critical: #ec9470;
+  --budget-warning: #e9b85b;
   --budget-exceeded: #ef7777;
   --chart-1: #5db3ac;
   --chart-2: #70a7d3;
@@ -185,8 +183,7 @@
   --color-expense-subtle: var(--expense-subtle);
   --color-info-subtle: var(--info-subtle);
   --color-budget-safe: var(--budget-safe);
-  --color-budget-near: var(--budget-near);
-  --color-budget-critical: var(--budget-critical);
+  --color-budget-warning: var(--budget-warning);
   --color-budget-exceeded: var(--budget-exceeded);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
