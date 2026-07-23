@@ -31,7 +31,7 @@ import {
 } from "@/lib/validation/budget.schema";
 import { upsertBudget } from "@/server/actions/budget.actions";
 import type { BudgetStatus } from "@/types/budget";
-import type { Category } from "@/generated/prisma/client";
+import type { Category } from "@/generated/prisma/browser";
 
 interface BudgetFormProps {
   period: string;

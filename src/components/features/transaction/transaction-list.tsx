@@ -33,7 +33,7 @@ import { formatMoney } from "@/lib/utils/money";
 import { cn } from "@/lib/utils/cn";
 import { deleteTransaction } from "@/server/actions/transaction.actions";
 import type { TransactionPage } from "@/server/services/transaction.service";
-import type { Category } from "@/generated/prisma/client";
+import type { Category } from "@/generated/prisma/browser";
 
 type ListFilter = Omit<TransactionFilter, "cursor">;
 

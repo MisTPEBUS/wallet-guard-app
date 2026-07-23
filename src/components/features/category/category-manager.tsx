@@ -34,7 +34,7 @@ import {
   archiveCategory,
   reorderCategories,
 } from "@/server/actions/category.actions";
-import type { Category, TransactionType } from "@/generated/prisma/client";
+import type { Category, TransactionType } from "@/generated/prisma/browser";
 
 export function CategoryManager({ categories }: { categories: Category[] }) {
   const router = useRouter();

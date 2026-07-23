@@ -33,7 +33,7 @@ import {
   createCategory,
   updateCategory,
 } from "@/server/actions/category.actions";
-import { CategoryColor, type Category } from "@/generated/prisma/client";
+import { CategoryColor, type Category } from "@/generated/prisma/browser";
 
 interface CategoryFormProps {
   category?: Category;

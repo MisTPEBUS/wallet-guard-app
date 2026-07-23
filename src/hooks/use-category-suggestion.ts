@@ -7,7 +7,7 @@ import {
   categorySuggestionResponseSchema,
   type CategorySuggestionResponse,
 } from "@/lib/ai/schemas";
-import type { TransactionType } from "@/generated/prisma/client";
+import type { TransactionType } from "@/generated/prisma/browser";
 
 interface SuggestCategoryInput {
   merchant: string;

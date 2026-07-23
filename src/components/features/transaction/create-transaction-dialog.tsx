@@ -12,7 +12,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import type { Category } from "@/generated/prisma/client";
+import type { Category } from "@/generated/prisma/browser";
 
 export type CreateTransactionCategory = Pick<
   Category,

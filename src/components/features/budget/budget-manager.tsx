@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/dialog";
 import { deleteBudget } from "@/server/actions/budget.actions";
 import type { BudgetStatus } from "@/types/budget";
-import type { Category } from "@/generated/prisma/client";
+import type { Category } from "@/generated/prisma/browser";
 
 interface BudgetManagerProps {
   period: string;

@@ -42,7 +42,7 @@ import {
 } from "@/lib/utils/date";
 import { formatMoney } from "@/lib/utils/money";
 import { updateTransaction } from "@/server/actions/transaction.actions";
-import type { Category, Transaction } from "@/generated/prisma/client";
+import type { Category, Transaction } from "@/generated/prisma/browser";
 
 type CategoryOption = Pick<
   Category,

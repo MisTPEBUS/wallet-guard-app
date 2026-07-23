@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { Category } from "@/generated/prisma/client";
+import type { Category } from "@/generated/prisma/browser";
 
 export function TransactionFilters({
   categories,
