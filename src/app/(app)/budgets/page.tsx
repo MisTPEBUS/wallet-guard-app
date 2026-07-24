@@ -25,7 +25,7 @@ export default async function BudgetsPage({
   ]);
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 md:px-8">
+    <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 md:px-8">
       <header className="flex items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">預算管理</h1>

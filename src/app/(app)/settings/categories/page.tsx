@@ -11,7 +11,7 @@ export default async function CategoriesPage() {
   const categories = await categoryService.listAll(session.user.id);
 
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6 md:px-8">
+    <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 md:px-8">
       <header>
         <h1 className="text-3xl font-bold tracking-tight">分類管理</h1>
         <p className="mt-1 text-sm text-muted-foreground">

@@ -7,17 +7,12 @@ export interface PromptCategory {
 }
 
 function categoryContext(categories: readonly PromptCategory[]): string {
-  return JSON.stringify(
-    categories.map(({ name, type }) => ({ name, type })),
-  );
+  return JSON.stringify(categories.map(({ name, type }) => ({ name, type })));
 }
 
-function sharedRules(
-  categories: readonly PromptCategory[],
-  now: Date,
-): string {
+function sharedRules(categories: readonly PromptCategory[], now: Date): string {
   return [
-    "你是 Ledgerly 的記帳資料解析器，只輸出符合 schema 的資料。",
+    "你是 walletguard 的記帳資料解析器，只輸出符合 schema 的資料。",
     `今天是 ${currentTaipeiDate(now)}，所有日期與相對日期都以 Asia/Taipei 解讀。`,
     "「今天」「昨天」「上週五」等相對日期必須換算成 YYYY-MM-DD；未提日期時使用今天。",
     "金額輸出最小貨幣單位（分），新台幣 120 元必須輸出 12000。",
@@ -55,7 +50,7 @@ export function buildCategorySuggestionPrompt(
   categories: readonly PromptCategory[],
 ): string {
   return [
-    "你是 Ledgerly 的交易分類器，只輸出符合 schema 的分類建議。",
+    "你是 walletguard 的交易分類器，只輸出符合 schema 的分類建議。",
     "只能從下列清單選擇，categoryName 必須逐字相同，不得自創。",
     `分類清單：${categoryContext(categories)}`,
     "僅依商家或備註語意判斷；資訊不足時降低 confidence。",

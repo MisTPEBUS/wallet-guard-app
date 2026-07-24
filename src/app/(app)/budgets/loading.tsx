@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function BudgetsLoading() {
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-5 px-4 py-6 md:px-8">
+    <main className="mx-auto w-full max-w-7xl space-y-5 px-4 py-6 md:px-8">
       <div className="flex justify-between gap-4">
         <Skeleton className="h-10 w-44" />
         <Skeleton className="h-11 w-44" />
